@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幸运饼干 · Печенье с предсказаниями</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:#f2ecff;overflow-x:hidden;
+    background:
+      radial-gradient(ellipse at 20% 15%,rgba(140,80,255,.45),transparent 55%),
+      radial-gradient(ellipse at 85% 75%,rgba(255,90,170,.35),transparent 55%),
+      radial-gradient(ellipse at 50% 100%,rgba(40,120,255,.35),transparent 60%),
+      #070718;
+    min-height:100vh;
+  }
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+  h1{font-size:clamp(26px,5vw,42px);letter-spacing:.04em;text-shadow:0 0 18px rgba(190,150,255,.8)}
+  .sub{margin:8px 0 18px;color:#cdbdf5;font-size:15px}
+  #cookieWrap{cursor:pointer;width:min(320px,80vw);position:relative;-webkit-tap-highlight-color:transparent;user-select:none;margin-top:6px}
+  svg#cookie{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,200,110,.45));animation:float 3.4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+  #cookieWrap:hover svg#cookie{filter:drop-shadow(0 0 30px rgba(255,220,140,.8))}
+  .half{transition:transform .8s cubic-bezier(.2,.9,.3,1.2)}
+  #cookieWrap.open svg#cookie{animation:none}
+  #cookieWrap.open #hl{transform:translate(-34px,14px) rotate(-26deg)}
+  #cookieWrap.open #hr{transform:translate(34px,14px) rotate(26deg)}
+  #hl{transform-origin:100px 100px}#hr{transform-origin:100px 100px}
+  .hint{margin-top:10px;font-size:14px;color:#bfa9f5;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  #slip{
+    max-width:560px;width:100%;margin-top:18px;padding:22px 20px;border-radius:14px;
+    background:linear-gradient(180deg,#fffaf0,#f6e6c3);color:#3a2418;
+    box-shadow:0 0 40px rgba(255,220,140,.35);
+    display:none;
+    border:2px solid #d9b25f;
+  }
+  #slip.show{display:block;animation:slipIn .6s .3s both}
+  @keyframes slipIn{from{opacity:0;transform:translateY(-20px) scale(.9)}to{opacity:1;transform:none}}
+  #zh{font-size:clamp(22px,4.6vw,30px);line-height:1.5;font-weight:600}
+  #py{margin-top:10px;font-size:16px;color:#8a4b2a;min-height:1.4em}
+  #ru{margin-top:8px;font-size:16px;color:#4b3a8a;min-height:1.4em;font-style:italic}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  button{
+    font:inherit;font-size:15px;padding:9px 16px;border-radius:999px;border:0;cursor:pointer;
+    background:#6b3fd1;color:#fff;box-shadow:0 2px 10px rgba(80,40,180,.5);
+  }
+  button.alt{background:#b5498f}
+  button:active{transform:scale(.96)}
+  .counter{margin-top:16px;font-size:14px;color:#bfa9f5}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+  <h1>幸运饼干</h1>
+  <div class="sub">Космическое печенье с предсказаниями · Нажми на печенье</div>
+
+  <div id="cookieWrap" role="button" aria-label="Открыть печенье">
+    <svg id="cookie" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd98a"/><stop offset=".55" stop-color="#f0a850"/><stop offset="1" stop-color="#c9772b"/>
+        </linearGradient>
+        <radialGradient id="shine" cx=".3" cy=".25" r=".6">
+          <stop offset="0" stop-color="#fff6d0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/>
+        </radialGradient>
+        <path id="shape" d="M14 96 C10 48 84 20 100 62 C116 20 190 48 186 96 C184 128 140 138 100 128 C60 138 16 128 14 96 Z"/>
+        <clipPath id="cl"><rect x="0" y="0" width="100" height="170"/></clipPath>
+        <clipPath id="cr"><rect x="100" y="0" width="100" height="170"/></clipPath>
+      </defs>
+      <g id="hl" class="half" clip-path="url(#cl)">
+        <use href="#shape" fill="url(#g)" stroke="#9a5a1c" stroke-width="3"/>
+        <use href="#shape" fill="url(#shine)"/>
+        <path d="M100 62 C84 82 86 108 100 128" fill="none" stroke="#b86c25" stroke-width="3"/>
+      </g>
+      <g id="hr" class="half" clip-path="url(#cr)">
+        <use href="#shape" fill="url(#g)" stroke="#9a5a1c" stroke-width="3"/>
+        <use href="#shape" fill="url(#shine)"/>
+        <path d="M100 62 C116 82 114 108 100 128" fill="none" stroke="#b86c25" stroke-width="3"/>
+      </g>
+      <text x="100" y="98" text-anchor="middle" font-size="26" fill="#8a4b12" opacity=".75" id="fu">福</text>
+    </svg>
+    <div class="hint" id="hint">нажми, чтобы получить предсказание</div>
+  </div>
+
+  <div id="slip">
+    <div id="zh"></div>
+    <div id="py"></div>
+    <div id="ru"></div>
+    <div class="btns">
+      <button class="alt" id="bPy">Пиньинь</button>
+      <button class="alt" id="bRu">Перевод</button>
+      <button id="bNext">Ещё печенье</button>
+    </div>
+  </div>
+  <div class="counter" id="counter"></div>
+</main>
+
+<script>
+const F=[
+["你的努力，很快就会有回报。","Nǐ de nǔlì, hěn kuài jiù huì yǒu huíbào.","Твои усилия скоро окупятся."],
+["明年你会遇到一个改变你生活的人。","Míngnián nǐ huì yùdào yí ge gǎibiàn nǐ shēnghuó de rén.","В следующем году ты встретишь человека, который изменит твою жизнь."],
+["不要担心，所有的问题都会慢慢解决。","Búyào dānxīn, suǒyǒu de wèntí dōu huì mànmàn jiějué.","Не волнуйся, все проблемы постепенно решатся."],
+["今年冬天，你会收到一个意想不到的礼物。","Jīnnián dōngtiān, nǐ huì shōudào yí ge yìxiǎng bú dào de lǐwù.","Этой зимой ты получишь неожиданный подарок."],
+["坚持下去，你的汉语一定会越来越好。","Jiānchí xiàqù, nǐ de Hànyǔ yídìng huì yuè lái yuè hǎo.","Продолжай, и твой китайский обязательно станет всё лучше."],
+["有一次旅行正在等着你，别犹豫，说走就走！","Yǒu yí cì lǚxíng zhèngzài děngzhe nǐ, bié yóuyù, shuō zǒu jiù zǒu!","Тебя ждёт путешествие. Не сомневайся, собирайся и поехали!"],
+["你将在不久的将来发现一个新的爱好。","Nǐ jiāng zài bù jiǔ de jiānglái fāxiàn yí ge xīn de àihào.","В ближайшем будущем ты откроешь для себя новое увлечение."],
+["好运正在路上，请保持耐心。","Hǎoyùn zhèngzài lùshang, qǐng bǎochí nàixīn.","Удача уже в пути, наберись терпения."],
+["千里之行，始于足下。","Qiān lǐ zhī xíng, shǐ yú zú xià.","Путь в тысячу ли начинается с первого шага."],
+["这个月，你会听到一个让你高兴的消息。","Zhège yuè, nǐ huì tīngdào yí ge ràng nǐ gāoxìng de xiāoxi.","В этом месяце ты услышишь радостную новость."],
+["明年你的生活会比今年轻松得多。","Míngnián nǐ de shēnghuó huì bǐ jīnnián qīngsōng de duō.","В следующем году твоя жизнь будет намного легче, чем в этом."],
+["别忘了照顾自己，健康比工作更重要。","Bié wàng le zhàogù zìjǐ, jiànkāng bǐ gōngzuò gèng zhòngyào.","Не забывай заботиться о себе: здоровье важнее работы."],
+["有一个朋友一直在默默地支持你。","Yǒu yí ge péngyou yìzhí zài mòmò de zhīchí nǐ.","Есть друг, который всё это время молча тебя поддерживает."],
+["你会在一个意想不到的地方找到灵感。","Nǐ huì zài yí ge yìxiǎng bú dào de dìfang zhǎodào línggǎn.","Ты найдёшь вдохновение в самом неожиданном месте."],
+["新的一年，你会实现一个很久以前的愿望。","Xīn de yì nián, nǐ huì shíxiàn yí ge hěn jiǔ yǐqián de yuànwàng.","В новом году ты исполнишь давнее желание."],
+["机会只留给有准备的人。","Jīhuì zhǐ liú gěi yǒu zhǔnbèi de rén.","Шанс достаётся только тем, кто готов."],
+["比起得到，学会放下更重要。","Bǐqǐ dédào, xuéhuì fàngxià gèng zhòngyào.","Научиться отпускать важнее, чем получать."],
+["不管遇到什么困难，你都能找到解决的办法。","Bùguǎn yùdào shénme kùnnan, nǐ dōu néng zhǎodào jiějué de bànfǎ.","С какими бы трудностями ты ни столкнулся, ты найдёшь выход."],
+["你的笑容会给身边的人带来温暖。","Nǐ de xiàoróng huì gěi shēnbiān de rén dàilái wēnnuǎn.","Твоя улыбка согреет людей рядом с тобой."],
+["今年你会爱上一首新歌，它会陪你度过很多天。","Jīnnián nǐ huì àishàng yì shǒu xīn gē, tā huì péi nǐ dùguò hěn duō tiān.","В этом году ты полюбишь новую песню, и она проводит тебя через многие дни."],
+["小心！下个星期你可能会忘记带钥匙。","Xiǎoxīn! Xià ge xīngqī nǐ kěnéng huì wàngjì dài yàoshi.","Осторожно! На следующей неделе ты можешь забыть ключи."],
+["你很快会吃到一顿特别好吃的饭。","Nǐ hěn kuài huì chīdào yí dùn tèbié hǎochī de fàn.","Скоро ты съешь очень вкусный обед."],
+["与其抱怨，不如行动。","Yǔqí bàoyuàn, bùrú xíngdòng.","Чем жаловаться, лучше действовать."],
+["雪中送炭的人，会在你需要的时候出现。","Xuě zhōng sòng tàn de rén, huì zài nǐ xūyào de shíhou chūxiàn.","Тот, кто придёт на помощь в беде, появится тогда, когда ты будешь в нём нуждаться."],
+["你正在做的事情，比你想象的更有意义。","Nǐ zhèngzài zuò de shìqing, bǐ nǐ xiǎngxiàng de gèng yǒu yìyì.","То, чем ты занимаешься, значит больше, чем ты думаешь."],
+["下一次考试，你会考得比预想的更好。","Xià yí cì kǎoshì, nǐ huì kǎo de bǐ yùxiǎng de gèng hǎo.","На следующем экзамене ты сдашь лучше, чем ожидал."],
+["明天早上起来，你会发现窗外下雪了。","Míngtiān zǎoshang qǐlái, nǐ huì fāxiàn chuāngwài xià xuě le.","Завтра утром ты проснёшься и увидишь, что за окном идёт снег."],
+["有时候慢一点，反而能走得更远。","Yǒu shíhou màn yìdiǎn, fǎn'ér néng zǒu de gèng yuǎn.","Иногда, если идти медленнее, можно уйти дальше."],
+["你养的猫会越来越喜欢你。","Nǐ yǎng de māo huì yuè lái yuè xǐhuan nǐ.","Твой кот будет любить тебя всё больше."],
+["新年快乐！愿你心想事成，万事如意！","Xīnnián kuàilè! Yuàn nǐ xīn xiǎng shì chéng, wànshì rúyì!","С Новым годом! Пусть исполнится всё, что задумано, и всё сложится как нужно!"]
+];
+
+const $=id=>document.getElementById(id);
+let bag=[],seen=0,busy=false;
+function refill(){bag=F.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+refill();
+function show(){
+  if(!bag.length){refill();seen=0}
+  const f=F[bag.pop()];seen++;
+  $('zh').textContent=f[0];$('py').textContent='';$('ru').textContent='';
+  $('py').dataset.t=f[1];$('ru').dataset.t=f[2];
+  $('bPy').textContent='Пиньинь';$('bRu').textContent='Перевод';
+  $('cookieWrap').classList.add('open');$('fu').style.opacity=0;$('hint').style.visibility='hidden';
+  $('slip').classList.add('show');
+  $('counter').textContent='Предсказание '+seen+' из '+F.length;
+}
+function closeCookie(){
+  $('slip').classList.remove('show');$('cookieWrap').classList.remove('open');
+  $('fu').style.opacity=1;$('hint').style.visibility='visible';
+}
+$('cookieWrap').onclick=()=>{if(busy)return;if($('cookieWrap').classList.contains('open'))return;show()};
+$('bNext').onclick=()=>{busy=true;closeCookie();setTimeout(()=>{show();busy=false},900)};
+$('bPy').onclick=()=>{const e=$('py');if(e.textContent){e.textContent='';$('bPy').textContent='Пиньинь'}else{e.textContent=e.dataset.t;$('bPy').textContent='Скрыть пиньинь'}};
+$('bRu').onclick=()=>{const e=$('ru');if(e.textContent){e.textContent='';$('bRu').textContent='Перевод'}else{e.textContent=e.dataset.t;$('bRu').textContent='Скрыть перевод'}};
+
+// звёздное небо
+const c=$('stars'),x=c.getContext('2d');let S=[],W,H;
+function init(){W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:Math.min(260,Math.floor(W*H/6000))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.2,a:Math.random()*6.28,v:Math.random()*.02+.005,d:Math.random()*.15+.02}))}
+function draw(){x.clearRect(0,0,W,H);for(const s of S){s.a+=s.v;s.y+=s.d;if(s.y>H){s.y=0;s.x=Math.random()*W}
+  x.globalAlpha=.4+.6*Math.abs(Math.sin(s.a));x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}
+  x.globalAlpha=1;requestAnimationFrame(draw)}
+addEventListener('resize',init);init();draw();
+</script>
+</body>
+</html>
